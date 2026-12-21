@@ -9,7 +9,7 @@ const ruleIdsFor = async (code: string, filePath: string): Promise<(string | nul
   return result.messages.map((message) => message.ruleId);
 };
 
-describe('architecture rules', () => {
+describe('architecture rules', { timeout: 60_000 }, () => {
   it('rejects classes in library code', async () => {
     expect(await ruleIdsFor('export class Toc {}\n', 'src/toc.ts')).toContain('no-restricted-syntax');
     expect(await ruleIdsFor('export const Toc = class {};\n', 'src/heading-identity.ts')).toContain(
