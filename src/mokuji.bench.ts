@@ -53,6 +53,9 @@ const runMokuji = (
   result?.destroy();
 };
 
+const BASELINE_DIRECTORY = 'tmp/bench-baseline';
+const mode = process.env.BENCH_MODE;
+
 const cases: ReadonlyArray<readonly [string, () => void]> = [
   ['generate toc: 100 headings', () => runMokuji(100)],
   ['generate toc with anchor links: 100 headings', () => runMokuji(100, { anchorLink: true })],
@@ -69,8 +72,15 @@ const cases: ReadonlyArray<readonly [string, () => void]> = [
 
 describe('Mokuji benchmark', () => {
   for (const [name, run] of cases) {
+    const baselinePath = `${BASELINE_DIRECTORY}/${name.replaceAll(/[^a-z0-9]+/gi, '-')}.json`;
+
     test(name, async ({ bench }) => {
-      await bench(name, run).run(options);
+      if (mode === 'compare') {
+        await bench.compare(bench('current', run), bench.from('baseline', baselinePath), options);
+        return;
+      }
+      const fnOptions = mode === 'baseline' ? { writeResult: baselinePath } : {};
+      await bench(name, fnOptions, run).run(options);
     });
   }
 });
