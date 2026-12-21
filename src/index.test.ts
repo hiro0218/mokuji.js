@@ -262,6 +262,20 @@ describe('Mokuji.js', () => {
     expect(linkTexts).toEqual(['Title', 'Section 1']);
   });
 
+  it('regenerates heading ids without anchor symbols when earlier ids were removed', () => {
+    container.innerHTML = `
+      <h1>Title</h1>
+      <h2>Section 1</h2>
+    `;
+
+    Mokuji(container, { anchorLink: true, anchorLinkSymbol: '#' });
+    const headings = [...container.querySelectorAll('h1, h2')];
+    for (const heading of headings) heading.removeAttribute('id');
+    Mokuji(container, { anchorLink: true, anchorLinkSymbol: '#' });
+
+    expect(headings.map((heading) => heading.id)).toEqual(['Title', 'Section_1']);
+  });
+
   it('marks the active TOC anchor when scrollSpy is enabled and clears it on destroy', () => {
     const observers: Array<{ disconnect: () => void; targets: Set<Element> }> = [];
 
