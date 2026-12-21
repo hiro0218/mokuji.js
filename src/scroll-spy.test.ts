@@ -415,6 +415,28 @@ describe('setupScrollSpy', () => {
     expect(lastObserver().targets.size).toBe(0);
   });
 
+  it('cancels a pending update when torn down right after a scroll', () => {
+    const cancelled: number[] = [];
+    vi.stubGlobal('cancelAnimationFrame', (handle: number) => {
+      cancelled.push(handle);
+    });
+    const h1 = document.createElement('h2');
+    h1.id = 'a';
+    body.append(h1);
+    setHeadingTop(h1, -10);
+
+    const list = buildList(['a']);
+    body.append(list);
+
+    const teardown = setupScrollSpy(buildResolved([h1]), list, { offset: 0 });
+    flushAnimationFrames();
+    globalThis.dispatchEvent(new Event('scroll'));
+    teardown();
+
+    expect(cancelled).toHaveLength(1);
+    expect(findAnchor(list, 'a')?.hasAttribute(ACTIVE_DATASET_ATTRIBUTE)).toBe(false);
+  });
+
   it('returns a no-op teardown when no resolved headings are provided', () => {
     const list = buildList([]);
     body.append(list);

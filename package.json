@@ -37,14 +37,15 @@
     "README.md"
   ],
   "scripts": {
-    "bench": "vitest bench --run",
-    "bench:baseline": "mkdir -p tmp && vitest bench --run --outputJson tmp/bench-baseline.json",
-    "bench:compare": "vitest bench --run --compare tmp/bench-baseline.json",
+    "bench": "vitest bench --run --reporter=verbose",
+    "bench:baseline": "BENCH_MODE=baseline vitest bench --run --reporter=verbose",
+    "bench:compare": "BENCH_MODE=compare vitest bench --run --reporter=verbose",
     "build": "tsdown",
     "dev": "tsdown --watch",
     "lint": "eslint --cache ./src/**/*.ts",
     "prepare": "npm run build && husky",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest"
   },
   "lint-staged": {
@@ -62,6 +63,7 @@
     "@types/node": "~22.15.3",
     "@typescript-eslint/eslint-plugin": "^8.31.1",
     "@vitest/browser": "^5.0.4",
+    "@vitest/coverage-v8": "^5.0.4",
     "eslint": "^9.36.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-unicorn": "^61.0.2",

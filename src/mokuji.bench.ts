@@ -1,4 +1,4 @@
-import { bench, describe } from 'vitest';
+import { describe, test } from 'vitest';
 import { Mokuji } from './index';
 import type { MokujiOption } from './types';
 
@@ -53,44 +53,34 @@ const runMokuji = (
   result?.destroy();
 };
 
-describe('Mokuji benchmark', () => {
-  bench(
-    'generate toc: 100 headings',
-    () => {
-      runMokuji(100);
-    },
-    options,
-  );
+const BASELINE_DIRECTORY = 'tmp/bench-baseline';
+const mode = process.env.BENCH_MODE;
 
-  bench(
-    'generate toc with anchor links: 100 headings',
-    () => {
-      runMokuji(100, { anchorLink: true });
-    },
-    options,
-  );
-
-  bench(
+const cases: ReadonlyArray<readonly [string, () => void]> = [
+  ['generate toc: 100 headings', () => runMokuji(100)],
+  ['generate toc with anchor links: 100 headings', () => runMokuji(100, { anchorLink: true })],
+  [
     'generate toc with duplicate headings: 1000 headings',
-    () => {
-      runMokuji(1000, undefined, { duplicateHeadings: true });
-    },
-    options,
-  );
-
-  bench(
+    () => runMokuji(1000, undefined, { duplicateHeadings: true }),
+  ],
+  [
     'generate toc excluding blockquote headings: 1000 headings',
-    () => {
-      runMokuji(1000, undefined, { includeBlockquotes: true });
-    },
-    options,
-  );
+    () => runMokuji(1000, undefined, { includeBlockquotes: true }),
+  ],
+  ['generate toc: 1000 headings', () => runMokuji(1000)],
+];
 
-  bench(
-    'generate toc: 1000 headings',
-    () => {
-      runMokuji(1000);
-    },
-    options,
-  );
+describe('Mokuji benchmark', () => {
+  for (const [name, run] of cases) {
+    const baselinePath = `${BASELINE_DIRECTORY}/${name.replaceAll(/[^a-z0-9]+/gi, '-')}.json`;
+
+    test(name, async ({ bench }) => {
+      if (mode === 'compare') {
+        await bench.compare(bench('current', run), bench.from('baseline', baselinePath), options);
+        return;
+      }
+      const fnOptions = mode === 'baseline' ? { writeResult: baselinePath } : {};
+      await bench(name, fnOptions, run).run(options);
+    });
+  }
 });
