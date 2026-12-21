@@ -124,6 +124,12 @@ describe('resolveHeadingIdentities', () => {
     expect(r.identity).toBe('heading%2');
   });
 
+  it('keeps a well-formed but undecodable percent-encoded id as-is without throwing', () => {
+    const h = createHeading(2, 'Undecodable', 'heading%FF');
+    const [r] = resolveHeadingIdentities([h], { anchorType: false });
+    expect(r.identity).toBe('heading%FF');
+  });
+
   it('returns an empty array when no headings are provided', () => {
     expect(resolveHeadingIdentities([], { anchorType: false })).toEqual([]);
   });
