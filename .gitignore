@@ -32,5 +32,4 @@ lib
 dist
 
 # add
-.eslintcache
 coverage
