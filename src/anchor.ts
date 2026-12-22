@@ -22,7 +22,7 @@ const placeAnchorInHeading = (
   position: AnchorLinkPosition,
 ): void => {
   if (position === 'before') {
-    heading.insertBefore(anchor, heading.firstChild);
+    heading.prepend(anchor);
   } else {
     heading.append(anchor);
   }

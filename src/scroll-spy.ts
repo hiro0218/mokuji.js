@@ -61,7 +61,7 @@ const measurePositions = (resolved: ReadonlyArray<ResolvedHeading>): PositionedH
     const rect = r.heading.getBoundingClientRect();
     return { index, top: rect.top + scrollTop, bottom: rect.bottom + scrollTop };
   });
-  // eslint-disable-next-line unicorn/no-array-sort -- Keep the library target at ES2022 without Array.prototype.toSorted.
+  // oxlint-disable-next-line unicorn/no-array-sort -- Keep the library target at ES2022 without Array.prototype.toSorted.
   return positions.sort((a, b) => a.top - b.top || a.index - b.index);
 };
 
@@ -118,6 +118,7 @@ export const setupScrollSpy = (
   const recompute = (refreshPositions: boolean): void => {
     if (refreshPositions) positions = measurePositions(resolved);
     const index = findActiveIndex(positions, offset, window.scrollY, window.innerHeight);
+    // oxlint-disable-next-line unicorn/no-useless-undefined -- Keep the "no active heading" case explicit instead of reading index -1.
     active = applyActiveState(index >= 0 ? anchors[index] : undefined, active);
   };
 

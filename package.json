@@ -42,7 +42,7 @@
     "bench:compare": "BENCH_MODE=compare vitest bench --run --reporter=verbose",
     "build": "tsdown",
     "dev": "tsdown --watch",
-    "lint": "eslint --cache ./src/**/*.ts",
+    "lint": "oxlint -c oxlint.config.js",
     "prepare": "npm run build && husky",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
@@ -50,9 +50,8 @@
   },
   "lint-staged": {
     "*.{js,ts,tsx}": [
-      "eslint --fix --cache",
-      "eslint --cache",
-      "prettier --write --cache"
+      "oxlint -c oxlint.config.js --fix",
+      "oxfmt -c oxfmt.config.js --write"
     ],
     "*.{ts,tsx}": [
       "bash -c 'tsc --noEmit --skipLibCheck'"
@@ -61,16 +60,13 @@
   "devDependencies": {
     "@testing-library/dom": "^10.4.1",
     "@types/node": "~22.15.3",
-    "@typescript-eslint/eslint-plugin": "^8.31.1",
     "@vitest/browser": "^5.0.4",
     "@vitest/coverage-v8": "^5.0.4",
-    "eslint": "^9.36.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-unicorn": "^61.0.2",
     "husky": "^9.1.7",
     "jsdom": "^26.1.0",
     "lint-staged": "^16.1.6",
-    "prettier": "^3.6.2",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
     "tsdown": "^0.15.3",
     "typescript": "~5.8.3",
     "vitest": "^5.0.4"
